@@ -317,7 +317,7 @@
                   <div class="qi-secondary" id="qPEraw"></div>
                   <div class="qi-secondary qi-years" id="qPEyears"></div>
                 </div>
-                <div class="quick-item"><div class="qi-label">Analysts</div><div class="qi-value" id="qRating"></div></div>
+                <div class="quick-item"><div class="qi-label">Analysts <i class="info-icon" data-tip="What analysts, on average, recommend right now.|This is their overall view, which weighs guidance, sentiment and sector trends - not only the numbers shown here.">?</i></div><div class="qi-value" id="qRating"></div></div>
               </div>
               <div class="stock-labels">
                 <span class="stock-label" id="rBusinessType"></span>
@@ -425,8 +425,8 @@
         case_bull:"Services keep compounding and a new hardware or AI cycle reignites iPhone demand, justifying the premium.",
         case_bear:"iPhone sales stall and services growth slows, leaving a high price with nothing new to support it.",
         context:"Returns from here likely depend on Apple beating expectations that are already high, rather than simply meeting them.",
-        upside:["Most analysts following the stock think it is worth more than today's price.","Keeps about 48% of each sale, a healthy margin for its size."],
-        downside:["Near its highest price of the past year, so there is less obvious room to climb.","Priced for strong results; any disappointment could be punished quickly."]},
+        upside:["Most analysts think the price should be higher than it is today.","Keeps about 48% of each sale, a solid margin for its size."],
+        downside:["Priced for strong results; if the company disappoints, it could drop quickly.","Keeps about 48% of each sale, solid but not exceptional for the sector."]},
       NVDA:{ticker:"NVDA",company_name:"NVIDIA Corp",sample:true,price:{current:211.14,open:214.58,high_52w:236.54,low_52w:132.92},financials:{market_cap:"$5.11T",pe_ratio:32.01,eps:6.53,gross_margin:"74.2%",debt_to_equity:0.05},analyst_rating:"Buy",
         what_it_does:"Designs the GPUs and AI chips that power data centres, gaming, and most modern AI training.",
         summary:"Exceptional margins and almost no debt, sitting just below its yearly high after a pullback. Analysts stay positive.",
@@ -434,8 +434,8 @@
         case_bull:"AI data-centre demand keeps outrunning supply and NVIDIA holds its lead, so earnings grow into the valuation.",
         case_bear:"AI spending cools or rivals catch up, and a stock priced for fast growth re-rates sharply lower.",
         context:"A dominant, extremely profitable business. The real question is whether AI demand stays as strong as the price assumes.",
-        upside:["Keeps about 74% of each sale, very strong for this kind of business.","Barely uses debt, which leaves room to handle a downturn.","Most analysts think the price should be higher than today."],
-        downside:["Has pulled back from recent highs as buyers cooled.","Priced for strong results; a miss could hit hard."]},
+        upside:["Keeps about 74% of each sale, very strong for this kind of business.","Barely uses debt, which leaves room to handle a downturn.","Most analysts think the price should be higher than it is today."],
+        downside:["Priced for strong results; if the company disappoints, it could drop quickly.","Much of its value rests on AI demand staying strong."]},
       TSLA:{ticker:"TSLA",company_name:"Tesla Inc",sample:true,price:{current:435.79,open:439.85,high_52w:498.83,low_52w:273.21},financials:{market_cap:"$1.64T",pe_ratio:423.8,eps:1.09,gross_margin:"19.1%",debt_to_equity:0.10},analyst_rating:"Hold",
         what_it_does:"Builds electric vehicles and energy-storage products, and is investing heavily in autonomy and robotics.",
         summary:"Low debt but thin margins and a sky-high P/E. Analysts are on the fence after a pullback from the yearly high.",
@@ -444,7 +444,7 @@
         case_bear:"Tesla stays mostly a carmaker with thin margins, and a P/E over 400 has a long way to fall.",
         context:"Priced as if big new businesses will work. Today's fundamentals don't justify the price on their own; it is a bet on what comes next.",
         upside:["Barely uses debt, which gives room to handle tough times.","Appears stable on the figures available today."],
-        downside:["Has pulled back from recent highs as buyers cooled.","Keeps only about 19% of each sale, leaving little room if revenue slows.","Priced very high versus what it earns; bad news could hit hard."]},
+        downside:["Priced very high compared to what it earns; any bad news could hit hard.","Keeps only about 19% of each sale, low, which leaves little room if revenue slows."]},
       MSFT:{ticker:"MSFT",company_name:"Microsoft Corp",sample:true,price:{current:450.24,open:432.55,high_52w:555.45,low_52w:356.28},financials:{market_cap:"$3.34T",pe_ratio:26.71,eps:16.79,gross_margin:"68.3%",debt_to_equity:0.26},analyst_rating:"Buy",
         what_it_does:"Sells Windows and Office, runs the Azure cloud platform, and is a lead investor in OpenAI.",
         summary:"Strong margins, modest debt and a reasonable valuation for the quality. Trading in the middle of its yearly range.",
@@ -452,8 +452,8 @@
         case_bull:"Azure and AI tools (Copilot, OpenAI) keep compounding cloud revenue, steadily growing earnings.",
         case_bear:"Cloud growth slows, or heavy AI spending squeezes margins before it pays off.",
         context:"Priced fairly for a high-quality business rather than for a miracle, which makes the outcome rest on steady execution.",
-        upside:["Keeps about 68% of each sale, strong for this kind of business.","Uses little debt, leaving room to handle tough times.","Most analysts think it is worth more than today's price."],
-        downside:["Has pulled back from recent highs as buyers cooled.","Trades in the middle of its range, with no strong momentum either way."]},
+        upside:["Keeps about 68% of each sale, strong for this kind of business.","Uses little debt, leaving room to handle tough times.","Most analysts think the price should be higher than it is today."],
+        downside:["Much of its value rests on cloud and AI demand continuing to grow.","Priced about in line with its earnings, so it leans on steady execution."]},
     };
 
     /* deck */
@@ -536,15 +536,15 @@
       if(pct<0.33)return{label:"Near yearly low",cls:"pos-low",zone:"low",helper:"Closer to its yearly low; the stock has pulled back significantly from recent highs."};
       if(pct<0.67)return{label:"Middle of range",cls:"pos-mid",zone:"mid",helper:"In the middle of its yearly range; no strong momentum in either direction."};
       return{label:"Near yearly high",cls:"pos-high",zone:"high",helper:"Closer to its yearly high; the stock has performed well over the past year."};}
-    function analystLabel(rating,zone,fin){const r=(rating||"").toLowerCase();const pe=fin?.pe_ratio||0,eps=fin?.eps,debtEq=fin?.debt_to_equity||0,margin=parseFloat((fin?.gross_margin||"").replace("%",""))||0;
-      const notProfit=eps!=null&&eps<=0,highMargin=margin>=50,midMargin=margin>=30&&margin<50,highPE=pe>40,highDebt=debtEq>1.5;
-      function whyB(){if(notProfit&&highMargin)return"the business has strong per-sale margins, though it isn't yet profitable overall";if(highMargin&&!highPE)return"the business has strong margins and stable earnings";if(highMargin&&highPE)return"the business has strong margins, though the price is already high";if(midMargin&&!highPE)return"earnings look steady and pricing isn't stretched";if(notProfit)return"growth potential is there, though the company isn't profitable yet";if(highPE)return"growth expectations are built in; the price already reflects optimism";return"earnings and margins appear stable";}
-      function whyC(){if(notProfit&&highDebt)return"the company isn't profitable and carries significant debt";if(notProfit)return"the company isn't profitable yet and the path is uncertain";if(highDebt)return"the company carries significant debt, which adds risk";if(highPE&&zone==="high")return"the stock is priced high and there's limited room for disappointment";if(zone==="high")return"the stock is near its yearly high with limited upside priced in";return"recent data doesn't support a strong outlook";}
-      function whyM(){if(notProfit)return"profitability is still inconsistent";if(highPE&&zone==="high")return"the price is stretched and growth needs to materialise";if(highDebt)return"debt levels add uncertainty to the outlook";if(zone==="low")return"the price has weakened and there's no clear catalyst";return"signals are pointing in different directions";}
-      if(r.includes("buy"))return zone==="high"?"Analysts expect growth, but expectations are already high":`Analysts expect growth, likely because ${whyB()}`;
-      if(r.includes("sell"))return `Analysts are cautious, likely because ${whyC()}`;
-      if(r.includes("hold"))return `Analysts are mixed, likely because ${whyM()}`;
-      return "—";}
+    function analystLabel(rating){
+      // Report the consensus as a fact; do not invent the analysts' reasoning from the numbers.
+      const r=(rating||"").toLowerCase();
+      if(r.includes("strong buy"))return"Mostly Strong Buy";
+      if(r.includes("buy"))return"Mostly Buy";
+      if(r.includes("hold"))return"Mixed (Hold)";
+      if(r.includes("strong sell"))return"Mostly Strong Sell";
+      if(r.includes("sell"))return"Mostly Sell";
+      return "Limited coverage";}
     function businessType(gm,eps,de){const m=parseFloat((gm||"").replace("%",""))||0,np=eps!=null&&eps<=0,hm=m>=50,mm=m>=30&&m<50,hd=(de||0)>1.5;
       if(np&&hm)return"Fast-growing, not yet profitable";if(np)return"Growing, not profitable yet";if(hm&&!hd)return"Strong, established business";if(hm&&hd)return"Strong business, carries debt";if(mm&&!hd)return"Stable, established business";if(hd)return"Mature business, carries debt";return"Established business";}
     function stockBehavior(pe,l,h,eps){const p=pe&&pe>0?pe:null,np=eps!=null&&eps<=0,hi=p!==null&&p>45,lo=p!==null&&p<15,mo=p!==null&&p>=15&&p<=35,vol=l&&h&&h>l?(h-l)/l>0.5:false;
@@ -584,7 +584,7 @@
       epsEl.textContent=(eps!=null&&eps>0)?`Earns $${eps.toFixed(2)} / share`:(eps!=null&&eps<=0)?"Not profitable yet":"";
       document.getElementById("qPEraw").textContent=pe&&pe>0?`P/E: ${pe}`:"";
       document.getElementById("qPEyears").textContent=pe&&pe>0?`~${Math.round(pe)} years of current earnings`:"";
-      document.getElementById("qRating").textContent=analystLabel(rating,pos.zone,d.financials);
+      document.getElementById("qRating").textContent=analystLabel(rating);
       document.getElementById("rangeLow").textContent=fmt(low);document.getElementById("rangeHigh").textContent=fmt(high);document.getElementById("rangeHelper").textContent=pos.helper;
       if(low!=null&&high!=null&&high>low&&cur2!=null){const pct=Math.max(0,Math.min(1,(cur2-low)/(high-low)));document.getElementById("rangeFill").style.width=(pct*100)+"%";document.getElementById("rangeDotWrap").style.left=(pct*100)+"%";}
       const items=a=>(a||[]).map(t=>`<li>${t}</li>`).join("");
