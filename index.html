@@ -3,434 +3,422 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Future - a simpler way to look at a stock</title>
+  <title>Pulse - a simpler way to look at a stock</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg:             #f4f2ee;
-      --surface:        #faf9f7;
-      --border:         #dedad4;
-      --accent:         #5c7e62;
-      --accent-deep:    #4a6850;
-      --text-primary:   #1a1c18;
-      --text-secondary: #3d3a35;
-      --text-muted:     #7a756e;
-      --up:             #3d6b4a;
-      --down:           #8b4a4a;
+      --bg:#f4f2ee; --surface:#faf9f7; --border:#dedad4;
+      --accent:#5c7e62; --accent-deep:#4a6850;
+      --text-primary:#1a1c18; --text-secondary:#3d3a35; --text-muted:#7a756e;
+      --up:#3d6b4a; --down:#8b4a4a;
+      --sans:"Inter",-apple-system,system-ui,sans-serif;
+      --serif:"Playfair Display",Georgia,serif;
     }
+    html,body{height:100%}
+    body{font-family:var(--sans);background:var(--bg);color:var(--text-primary);overflow:hidden;-webkit-font-smoothing:antialiased;font-weight:400}
 
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Inter", sans-serif;
-      background-color: var(--bg);
-      color: var(--text-primary);
-      min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* Background depth */
-    body::before {
-      content: "";
-      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
       background:
-        radial-gradient(ellipse 55% 50% at -5% 5%,  rgba(92,126,98,0.06) 0%, transparent 65%),
-        radial-gradient(ellipse 45% 40% at 105% 5%,  rgba(92,126,98,0.05) 0%, transparent 60%),
-        radial-gradient(ellipse 40% 38% at -4% 97%,  rgba(92,126,98,0.04) 0%, transparent 60%),
-        radial-gradient(ellipse 50% 44% at 106% 95%, rgba(92,126,98,0.05) 0%, transparent 62%);
-    }
+        radial-gradient(ellipse 55% 50% at -5% 5%, rgba(92,126,98,0.06) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 40% at 105% 5%, rgba(92,126,98,0.05) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 44% at 106% 95%, rgba(92,126,98,0.05) 0%, transparent 62%);}
 
-    /* Wave SVGs */
-    .waves {
-      position: fixed; top: 0; height: 100%;
-      width: 34vw; max-width: 440px; min-width: 160px;
-      z-index: 0; pointer-events: none;
-    }
-    .waves-left  { left: 0;
-      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 22%, rgba(0,0,0,0.5) 52%, rgba(0,0,0,0.12) 78%, transparent 94%);
-      mask-image: linear-gradient(to right, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 22%, rgba(0,0,0,0.5) 52%, rgba(0,0,0,0.12) 78%, transparent 94%); }
-    .waves-right { right: 0;
-      -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 22%, rgba(0,0,0,0.5) 52%, rgba(0,0,0,0.12) 78%, transparent 94%);
-      mask-image: linear-gradient(to left, rgba(0,0,0,1) 0%, rgba(0,0,0,0.85) 22%, rgba(0,0,0,0.5) 52%, rgba(0,0,0,0.12) 78%, transparent 94%); }
+    /* waves */
+    .waves{position:fixed;top:0;height:100%;width:30vw;max-width:380px;min-width:140px;z-index:0;pointer-events:none}
+    .waves-left{left:0;-webkit-mask-image:linear-gradient(to right,#000 0%,rgba(0,0,0,.8) 24%,rgba(0,0,0,.4) 56%,transparent 92%);mask-image:linear-gradient(to right,#000 0%,rgba(0,0,0,.8) 24%,rgba(0,0,0,.4) 56%,transparent 92%)}
+    .waves-right{right:0;-webkit-mask-image:linear-gradient(to left,#000 0%,rgba(0,0,0,.8) 24%,rgba(0,0,0,.4) 56%,transparent 92%);mask-image:linear-gradient(to left,#000 0%,rgba(0,0,0,.8) 24%,rgba(0,0,0,.4) 56%,transparent 92%)}
 
-    /* Header */
-    .site-header {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 36px; background: rgba(244,242,238,0.86); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; }
-    .header-name { font-family: "Playfair Display", serif; font-size: 0.95rem; font-weight: 500; color: var(--text-secondary); letter-spacing: 0.055em; }
-    .header-nav { display: flex; gap: 26px; align-items: center; }
-    .header-nav a { font-size: 0.72rem; color: var(--text-muted); text-decoration: none; letter-spacing: 0.025em; transition: color 0.15s; }
-    .header-nav a:hover { color: var(--accent); }
+    /* deck */
+    .deck{height:100vh;position:relative;overflow:hidden}
+    .slide{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;padding:78px max(5.5vw,28px) 96px;opacity:0}
+    .slide.active{display:flex;animation:rise .55s cubic-bezier(.2,.7,.2,1) both}
+    @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+    .inner{max-width:1080px;width:100%;margin:0 auto;position:relative;z-index:2}
 
-    .wrap { max-width: 860px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
-    .eyebrow { font-size: 0.62rem; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
-    .section { padding: 96px 0; position: relative; z-index: 1; }
-    .section + .section { border-top: 1px solid var(--border); }
-    h2.section-title { font-family: "Playfair Display", serif; font-size: clamp(1.7rem, 3.6vw, 2.6rem); font-weight: 500; line-height: 1.15; letter-spacing: -0.005em; color: var(--text-primary); }
-    .section-lede { font-size: 1.0rem; font-weight: 300; line-height: 1.75; color: var(--text-secondary); max-width: 600px; margin-top: 20px; }
+    /* top bar */
+    .top{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:22px max(5.5vw,28px)}
+    .logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+    .logo-name{font-family:var(--serif);font-weight:500;font-size:1.15rem;letter-spacing:.04em;color:var(--text-primary)}
+    .dots{display:flex;gap:9px}
+    .dots button{width:8px;height:8px;border-radius:50%;border:none;background:#cdc7bd;cursor:pointer;padding:0;transition:.25s}
+    .dots button.on{background:var(--accent);width:24px;border-radius:6px}
 
-    /* Hero */
-    #hero { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 120px 24px 90px; }
-    .hero-logo { display: block; width: 40px; height: 27px; margin: 0 auto 22px; }
-    .hero-title { font-family: "Playfair Display", serif; font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 500; letter-spacing: -0.01em; line-height: 1.05; color: var(--text-primary); }
-    .hero-title em { font-style: italic; color: var(--accent); }
-    .hero-lede { font-size: 1.02rem; font-weight: 300; line-height: 1.75; color: var(--text-secondary); max-width: 540px; margin: 26px auto 0; }
-    .hero-cta { display: flex; gap: 12px; justify-content: center; margin-top: 38px; flex-wrap: wrap; }
-    .btn { font-family: "Inter", sans-serif; font-size: 0.88rem; font-weight: 500; letter-spacing: 0.02em; padding: 14px 26px; border-radius: 12px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 9px; transition: opacity 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; border: 1px solid transparent; }
-    .btn-primary { background: var(--text-primary); color: var(--bg); }
-    .btn-primary:hover { opacity: 0.78; transform: translateY(-1px); }
-    .btn-ghost { background: transparent; color: var(--text-secondary); border-color: var(--border); }
-    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
-    .hero-disclaimer { margin-top: 30px; font-size: 0.72rem; font-weight: 300; color: var(--text-muted); letter-spacing: 0.02em; }
+    /* bottom nav */
+    .nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:20px max(5.5vw,28px)}
+    .nav .count{font-size:12px;color:var(--text-muted);letter-spacing:.1em;font-variant-numeric:tabular-nums}
+    .navbtns{display:flex;gap:10px}
+    .ico{width:46px;height:46px;border-radius:50%;border:1px solid var(--border);background:var(--surface);cursor:pointer;font-size:17px;color:var(--text-secondary);display:grid;place-items:center;transition:.2s}
+    .ico:hover{border-color:var(--accent);color:var(--accent)}
+    .ico:disabled{opacity:.32;cursor:default;border-color:var(--border);color:var(--text-secondary)}
 
-    /* Problem cards */
-    .prob-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 44px; }
-    .prob-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 26px; }
-    .prob-num { font-family: "Playfair Display", serif; font-size: 1.1rem; color: var(--accent); margin-bottom: 12px; }
-    .prob-card h3 { font-size: 0.98rem; font-weight: 500; color: var(--text-primary); margin-bottom: 8px; }
-    .prob-card p { font-size: 0.86rem; font-weight: 300; line-height: 1.65; color: var(--text-muted); }
-    @media (max-width: 680px) { .prob-grid { grid-template-columns: 1fr; } }
+    /* shared type */
+    .eyebrow{font-size:.62rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:18px}
+    h1{font-family:var(--serif);font-size:clamp(2.4rem,6vw,4.2rem);font-weight:500;line-height:1.04;letter-spacing:-.01em;margin:0}
+    h1 em{font-style:italic;color:var(--accent)}
+    h2{font-family:var(--serif);font-size:clamp(1.8rem,4vw,3rem);font-weight:500;line-height:1.12;letter-spacing:-.005em;margin:0}
+    h2 em{font-style:italic;color:var(--accent)}
+    .lede{font-size:clamp(1rem,1.5vw,1.12rem);font-weight:300;line-height:1.7;color:var(--text-secondary);max-width:560px;margin-top:22px}
 
-    /* Tool */
-    #tool { text-align: center; }
-    .tool-head { text-align: center; }
-    .search-wrap { width: 100%; max-width: 520px; margin: 36px auto 0; }
-    .search { display: flex; gap: 10px; margin-bottom: 14px; }
-    input#tickerInput {
-      flex: 1; padding: 16px 22px; background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; color: var(--text-primary); font-family: "Inter", sans-serif; font-size: 0.95rem;
-      outline: none; text-transform: uppercase; letter-spacing: 0.05em; transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input#tickerInput:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(92,126,98,0.08); }
-    input#tickerInput::placeholder { text-transform: none; letter-spacing: 0; color: var(--text-muted); }
-    button#generateBtn { padding: 16px 28px; background: var(--text-primary); color: var(--bg); border: none; border-radius: 12px; font-family: "Inter", sans-serif; font-size: 0.85rem; font-weight: 500; letter-spacing: 0.03em; cursor: pointer; white-space: nowrap; transition: opacity 0.15s; }
-    button#generateBtn:disabled { opacity: 0.35; cursor: default; }
-    button#generateBtn:not(:disabled):hover { opacity: 0.75; }
-    .pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-    .pill { padding: 6px 16px; border-radius: 99px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); font-family: "Inter", sans-serif; font-size: 0.72rem; cursor: pointer; transition: border-color 0.15s, color 0.15s, background 0.15s; }
-    .pill:hover { border-color: var(--accent); color: var(--accent); background: rgba(92,126,98,0.06); }
-    .error { margin: 18px auto 0; background: #fdf2f2; border: 1px solid #e8cfcf; border-radius: 10px; padding: 14px 18px; color: var(--down); font-size: 0.85rem; max-width: 520px; }
-    .loading-note { margin: 16px auto 0; font-size: 0.78rem; color: var(--text-muted); max-width: 460px; }
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+    .btn{font-family:var(--sans);font-size:.9rem;font-weight:500;letter-spacing:.02em;padding:14px 26px;border-radius:12px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:.18s;border:1px solid transparent}
+    .btn-p{background:var(--text-primary);color:var(--bg)}
+    .btn-p:hover{opacity:.8;transform:translateY(-1px)}
+    .btn-p .circ{width:22px;height:22px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:12px;transition:transform .18s}
+    .btn-p:hover .circ{transform:translateX(3px)}
+    .btn-o{background:transparent;color:var(--text-secondary);border-color:var(--border)}
+    .btn-o:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
 
-    /* Report (ported from the real Future frontend) */
-    #reportWrap { max-width: 760px; margin: 40px auto 0; text-align: left; }
-    #report { display: none; background: rgba(250,249,247,0.5); border: 1px solid var(--border); border-radius: 20px; padding: 38px 40px 42px; }
-    @media (max-width: 600px) { #report { padding: 24px 20px; } }
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
+    @media(max-width:900px){.split{grid-template-columns:1fr;gap:28px}}
 
-    .stock-header { margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--border); }
-    .header-row { display: flex; align-items: flex-end; gap: 14px; }
-    .what-it-does { margin-top: 8px; font-size: 0.8rem; font-weight: 300; color: var(--text-muted); line-height: 1.5; }
-    .ticker-label { font-family: "Playfair Display", serif; font-size: 2.5rem; font-weight: 500; color: var(--text-primary); line-height: 1; }
-    .company-name { font-size: 0.85rem; font-weight: 300; color: var(--text-muted); padding-bottom: 5px; }
-    .badge { margin-left: auto; font-size: 0.62rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; border: 1px solid var(--border); color: var(--text-muted); background: var(--surface); }
-    .badge.fresh { border-color: #b8cebb; color: var(--accent); background: #f2f6f3; }
-    .badge.sample { border-color: #d8cdb0; color: #8a7536; background: #f7f3e7; }
+    /* hero */
+    .slide.hero{align-items:center;text-align:center}
+    .hero-mark{width:42px;height:28px;margin:0 auto 22px;display:block}
+    .hero .lede{margin-left:auto;margin-right:auto}
+    .hero .row{justify-content:center}
+    .hero-disc{margin-top:28px;font-size:.74rem;font-weight:300;color:var(--text-muted);letter-spacing:.02em}
 
-    .quick-bar { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px; overflow: hidden; }
-    .quick-item { padding: 18px 20px; border-right: 1px solid var(--border); }
-    .quick-item:last-child { border-right: none; }
-    .qi-label { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; display: flex; align-items: center; gap: 5px; }
-    .qi-value { font-size: 0.92rem; font-weight: 500; color: var(--text-primary); line-height: 1.4; }
-    .qi-secondary { font-size: 0.68rem; font-weight: 400; color: var(--text-muted); margin-top: 3px; }
-    .qi-years { color: var(--text-primary); font-weight: 500; margin-top: 5px; }
-    .info-icon { display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border-radius: 50%; border: 1px solid var(--text-muted); color: var(--text-muted); font-size: 0.55rem; font-weight: 600; line-height: 1; cursor: default; flex-shrink: 0; font-style: normal; }
-    @media (max-width: 600px) {
-      .quick-bar { grid-template-columns: repeat(2, 1fr); }
-      .quick-item { border-right: none; border-bottom: 1px solid var(--border); }
-      .quick-item:nth-child(odd) { border-right: 1px solid var(--border); }
-      .quick-item:nth-child(3), .quick-item:nth-child(4) { border-bottom: none; }
-    }
+    /* problem */
+    .plist{display:flex;flex-direction:column;gap:12px}
+    .pcard{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 22px}
+    .pcard .pn{font-family:var(--serif);color:var(--accent);font-size:1rem;margin-bottom:6px}
+    .pcard h3{font-size:.98rem;font-weight:500;margin-bottom:5px}
+    .pcard p{font-size:.85rem;font-weight:300;line-height:1.6;color:var(--text-muted)}
 
-    #tip { position: fixed; z-index: 1000; background: #1a1c18; color: #f4f2ee; font-family: "Inter", sans-serif; font-size: 0.75rem; line-height: 1.55; padding: 9px 13px; border-radius: 8px; max-width: 224px; pointer-events: none; opacity: 0; transition: opacity 0.12s; }
-    #tip.visible { opacity: 1; }
-    .pos-low { color: var(--down); } .pos-mid { color: #7a6530; } .pos-high { color: var(--up); }
+    /* tool slide */
+    .slide.tool{justify-content:flex-start;overflow-y:auto}
+    .slide.tool .inner{margin:auto 0}
+    .tool-split{grid-template-columns:1fr 560px;gap:44px}
+    @media(max-width:980px){.tool-split{grid-template-columns:1fr;justify-items:center}}
+    .tool-steps{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+    .tool-steps li{display:flex;gap:12px;align-items:flex-start;font-size:.92rem;color:var(--text-secondary);font-weight:300}
+    .tool-steps li b{display:block;font-weight:500;color:var(--text-primary);font-size:.92rem}
+    .tool-steps .n{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:grid;place-items:center;font-size:.7rem;font-weight:500;color:var(--accent);margin-top:1px}
+    .hint{margin-top:22px;font-size:.78rem;color:var(--accent);font-weight:400}
 
-    .stock-labels { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
-    .stock-label { font-size: 0.68rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); padding: 3px 9px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); }
-    .stock-label-sep { font-size: 0.65rem; color: var(--border); }
-    .what-changed { font-size: 0.82rem; font-weight: 500; color: var(--text-primary); margin-bottom: 16px; padding: 10px 14px; background: #eef2ec; border: 1px solid #c4d4c6; border-radius: 8px; }
-    .fin-interpretation { font-size: 0.85rem; color: var(--text-primary); line-height: 1.55; margin-bottom: 16px; padding: 10px 14px 10px 16px; border-left: 3px solid var(--accent); background: #f4f7f4; border-radius: 0 8px 8px 0; }
+    /* browser frame */
+    .browser{width:560px;max-width:92vw;height:min(74vh,660px);background:var(--surface);border:1px solid var(--border);border-radius:16px;box-shadow:0 30px 70px -34px rgba(43,40,35,.4);display:flex;flex-direction:column;overflow:hidden}
+    .browser-bar{flex:0 0 42px;display:flex;align-items:center;gap:14px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--bg)}
+    .tl{display:flex;gap:6px}
+    .tl span{width:10px;height:10px;border-radius:50%;background:#d8d2c8}
+    .urlpill{flex:1;text-align:center;font-size:.7rem;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:5px 12px;letter-spacing:.02em}
+    .browser-body{flex:1;overflow-y:auto;padding:22px 22px 28px}
+    .browser-body::-webkit-scrollbar{width:8px}
+    .browser-body::-webkit-scrollbar-thumb{background:#e0dace;border-radius:8px}
 
-    .range-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 22px 26px 20px; margin-bottom: 40px; }
-    .range-top-label { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 18px; }
-    .range-track-wrap { position: relative; margin-bottom: 10px; padding-top: 22px; }
-    .range-track { position: relative; height: 4px; background: var(--border); border-radius: 99px; }
-    .range-fill { position: absolute; top: 0; bottom: 0; left: 0; background: var(--accent); opacity: 0.35; border-radius: 99px; transition: width 0.7s cubic-bezier(.2,.7,.2,1); }
-    .range-dot-wrap { position: absolute; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; transition: left 0.7s cubic-bezier(.2,.7,.2,1); }
-    .range-current-label { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); font-size: 0.58rem; font-weight: 500; color: var(--accent); letter-spacing: 0.05em; white-space: nowrap; }
-    .range-dot { width: 10px; height: 10px; background: var(--surface); border: 2px solid var(--accent); border-radius: 50%; }
-    .range-floor-labels { display: flex; justify-content: space-between; margin-top: 10px; }
-    .range-floor-labels span { font-size: 0.68rem; color: var(--text-muted); line-height: 1.5; }
-    .range-floor-labels strong { display: block; font-size: 0.75rem; font-weight: 500; color: var(--text-secondary); }
-    .range-helper { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 0.78rem; color: var(--text-secondary); }
+    /* search */
+    .search{display:flex;gap:9px;margin-bottom:12px}
+    input#tickerInput{flex:1;padding:13px 16px;background:var(--bg);border:1px solid var(--border);border-radius:11px;color:var(--text-primary);font-family:var(--sans);font-size:.9rem;outline:none;text-transform:uppercase;letter-spacing:.05em;transition:.2s}
+    input#tickerInput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(92,126,98,.08)}
+    input#tickerInput::placeholder{text-transform:none;letter-spacing:0;color:var(--text-muted)}
+    button#generateBtn{padding:13px 22px;background:var(--text-primary);color:var(--bg);border:none;border-radius:11px;font-family:var(--sans);font-size:.82rem;font-weight:500;letter-spacing:.03em;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+    button#generateBtn:disabled{opacity:.35;cursor:default}
+    button#generateBtn:not(:disabled):hover{opacity:.75}
+    .pills{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:6px}
+    .pill{padding:6px 13px;border-radius:99px;border:1px solid var(--border);background:transparent;color:var(--text-muted);font-family:var(--sans);font-size:.7rem;cursor:pointer;transition:.15s}
+    .pill:hover{border-color:var(--accent);color:var(--accent);background:rgba(92,126,98,.06)}
+    .loading-note{margin-top:12px;font-size:.76rem;color:var(--text-muted)}
+    .error{margin-top:12px;background:#fdf2f2;border:1px solid #e8cfcf;border-radius:10px;padding:12px 15px;color:var(--down);font-size:.82rem}
 
-    .summary-text { font-size: 0.92rem; line-height: 1.8; color: var(--text-secondary); }
-    .verdict-wrap { margin-top: 40px; margin-bottom: 40px; }
-    .section-eyebrow { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 14px; }
-    .verdict-rule { width: 32px; height: 2px; background: var(--accent); border-radius: 99px; margin-bottom: 16px; }
-    .verdict-text { font-family: "Playfair Display", serif; font-size: 1.25rem; font-weight: 400; color: var(--text-primary); line-height: 1.65; }
+    /* report */
+    #report{display:none;margin-top:18px}
+    .stock-header{margin-bottom:22px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+    .header-row{display:flex;align-items:flex-end;gap:12px}
+    .what-it-does{margin-top:8px;font-size:.78rem;font-weight:300;color:var(--text-muted);line-height:1.5}
+    .ticker-label{font-family:var(--serif);font-size:2.1rem;font-weight:500;line-height:1}
+    .company-name{font-size:.8rem;font-weight:300;color:var(--text-muted);padding-bottom:4px}
+    .badge{margin-left:auto;font-size:.58rem;font-weight:500;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:99px;border:1px solid var(--border);color:var(--text-muted);background:var(--surface)}
+    .badge.fresh{border-color:#b8cebb;color:var(--accent);background:#f2f6f3}
+    .badge.sample{border-color:#d8cdb0;color:#8a7536;background:#f7f3e7}
 
-    .case-wrap { margin-top: 28px; }
-    .case-item { display: flex; flex-direction: column; gap: 4px; margin-bottom: 18px; }
-    .case-item:last-child { margin-bottom: 0; }
-    .case-label { font-size: 0.70rem; font-weight: 600; letter-spacing: 0.09em; text-transform: uppercase; color: var(--text-muted); }
-    .case-text { font-size: 0.97rem; color: var(--text-primary); line-height: 1.55; }
+    .quick-bar{display:grid;grid-template-columns:1fr 1fr;background:var(--surface);border:1px solid var(--border);border-radius:13px;margin-bottom:14px;overflow:hidden}
+    .quick-item{padding:15px 16px;border-bottom:1px solid var(--border)}
+    .quick-item:nth-child(odd){border-right:1px solid var(--border)}
+    .quick-item:nth-child(3),.quick-item:nth-child(4){border-bottom:none}
+    .qi-label{font-size:.58rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:7px;display:flex;align-items:center;gap:5px}
+    .qi-value{font-size:.88rem;font-weight:500;line-height:1.4}
+    .qi-secondary{font-size:.66rem;color:var(--text-muted);margin-top:3px}
+    .qi-years{color:var(--text-primary);font-weight:500;margin-top:4px}
+    .info-icon{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;border-radius:50%;border:1px solid var(--text-muted);color:var(--text-muted);font-size:.55rem;font-weight:600;line-height:1;cursor:default;flex-shrink:0;font-style:normal}
+    .pos-low{color:var(--down)}.pos-mid{color:#7a6530}.pos-high{color:var(--up)}
 
-    .divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
-    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
-    @media (max-width: 540px) { .two-col { grid-template-columns: 1fr; } }
-    .insight-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px 26px; }
-    .points { list-style: none; display: flex; flex-direction: column; gap: 14px; }
-    .points li { font-size: 0.875rem; color: var(--text-secondary); padding-left: 22px; position: relative; line-height: 1.6; }
-    .points.up li::before { content: "\2191"; position: absolute; left: 0; color: var(--up); font-size: 0.75rem; top: 2px; }
-    .points.down li::before { content: "\2193"; position: absolute; left: 0; color: var(--down); font-size: 0.75rem; top: 2px; }
-    .context-wrap { padding-top: 12px; }
-    .context-eyebrow { font-size: 0.6rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 12px; }
-    .context-text { font-size: 0.875rem; line-height: 1.8; color: var(--text-secondary); }
+    #tip{position:fixed;z-index:1000;background:#1a1c18;color:#f4f2ee;font-family:var(--sans);font-size:.74rem;line-height:1.5;padding:9px 12px;border-radius:8px;max-width:220px;pointer-events:none;opacity:0;transition:opacity .12s}
+    #tip.visible{opacity:1}
 
-    /* Translate before/after */
-    .xlate { display: flex; flex-direction: column; gap: 14px; margin-top: 40px; }
-    .xrow { display: grid; grid-template-columns: 190px 36px 1fr; align-items: center; gap: 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; }
-    .xraw { font-family: "Playfair Display", serif; font-size: 1.05rem; color: var(--text-primary); }
-    .xraw small { display: block; font-family: "Inter", sans-serif; font-size: 0.64rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-top: 4px; font-weight: 500; }
-    .xarrow { color: var(--accent); font-size: 1.1rem; text-align: center; }
-    .xplain { font-size: 0.92rem; font-weight: 300; line-height: 1.6; color: var(--text-secondary); }
-    @media (max-width: 600px) { .xrow { grid-template-columns: 1fr; gap: 8px; } .xarrow { display: none; } }
+    .stock-labels{display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap}
+    .stock-label{font-size:.64rem;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);padding:3px 8px;border:1px solid var(--border);border-radius:99px;background:var(--surface)}
+    .stock-label-sep{color:var(--border)}
+    .fin-interpretation{font-size:.82rem;line-height:1.55;margin-bottom:14px;padding:10px 13px;border-left:3px solid var(--accent);background:#f4f7f4;border-radius:0 8px 8px 0}
 
-    /* Under the hood */
-    .stack { display: flex; flex-direction: column; gap: 12px; margin-top: 40px; }
-    .layer { display: grid; grid-template-columns: 150px 1fr; gap: 22px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; }
-    .layer .lk { font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; }
-    .layer .ln { font-family: "Playfair Display", serif; font-size: 1.05rem; color: var(--text-primary); margin-top: 4px; }
-    .layer .lt { font-size: 0.86rem; font-weight: 300; line-height: 1.6; color: var(--text-muted); }
-    .layer .lt b { color: var(--accent-deep); font-weight: 500; }
-    @media (max-width: 600px) { .layer { grid-template-columns: 1fr; gap: 8px; } }
+    .range-wrap{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px 20px 16px;margin-bottom:26px}
+    .range-top-label{font-size:.58rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:16px}
+    .range-track-wrap{position:relative;margin-bottom:8px;padding-top:22px}
+    .range-track{position:relative;height:4px;background:var(--border);border-radius:99px}
+    .range-fill{position:absolute;top:0;bottom:0;left:0;background:var(--accent);opacity:.35;border-radius:99px;transition:width .7s cubic-bezier(.2,.7,.2,1)}
+    .range-dot-wrap{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;transition:left .7s cubic-bezier(.2,.7,.2,1)}
+    .range-current-label{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);font-size:.56rem;font-weight:500;color:var(--accent);letter-spacing:.05em;white-space:nowrap}
+    .range-dot{width:10px;height:10px;background:var(--surface);border:2px solid var(--accent);border-radius:50%}
+    .range-floor-labels{display:flex;justify-content:space-between;margin-top:8px}
+    .range-floor-labels span{font-size:.66rem;color:var(--text-muted);line-height:1.5}
+    .range-floor-labels strong{display:block;font-size:.73rem;font-weight:500;color:var(--text-secondary)}
+    .range-helper{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:.76rem;color:var(--text-secondary)}
 
-    /* Close */
-    #close { text-align: center; }
-    .close-statement { font-family: "Playfair Display", serif; font-size: clamp(1.4rem, 3.2vw, 2rem); font-weight: 400; line-height: 1.5; color: var(--text-primary); max-width: 620px; margin: 0 auto; }
-    .close-statement span { color: var(--accent); }
-    .footer { text-align: center; padding: 40px 24px 60px; font-size: 0.74rem; color: var(--text-muted); position: relative; z-index: 1; }
-    .footer a { color: var(--text-muted); }
+    .summary-text{font-size:.88rem;line-height:1.75;color:var(--text-secondary)}
+    .verdict-wrap{margin-top:28px;margin-bottom:28px}
+    .section-eyebrow{font-size:.58rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px}
+    .verdict-rule{width:30px;height:2px;background:var(--accent);border-radius:99px;margin-bottom:14px}
+    .verdict-text{font-family:var(--serif);font-size:1.15rem;font-weight:400;line-height:1.6}
+    .case-wrap{margin-top:24px}
+    .case-item{display:flex;flex-direction:column;gap:4px;margin-bottom:16px}
+    .case-item:last-child{margin-bottom:0}
+    .case-label{font-size:.66rem;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--text-muted)}
+    .case-text{font-size:.92rem;line-height:1.55}
+    .divider{border:none;border-top:1px solid var(--border);margin:28px 0}
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:520px){.two-col{grid-template-columns:1fr}}
+    .insight-card{background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:18px 20px}
+    .points{list-style:none;display:flex;flex-direction:column;gap:12px}
+    .points li{font-size:.83rem;color:var(--text-secondary);padding-left:20px;position:relative;line-height:1.55}
+    .points.up li::before{content:"\2191";position:absolute;left:0;color:var(--up);font-size:.72rem;top:2px}
+    .points.down li::before{content:"\2193";position:absolute;left:0;color:var(--down);font-size:.72rem;top:2px}
+    .context-wrap{padding-top:10px}
+    .context-eyebrow{font-size:.58rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px}
+    .context-text{font-size:.83rem;line-height:1.75;color:var(--text-secondary)}
 
-    @media (max-width: 600px) {
-      .waves { display: none; }
-      .site-header { padding: 14px 18px; }
-      .header-nav { gap: 16px; }
-      .header-nav a.nav-min { display: none; }
-      .section { padding: 70px 0; }
-      .search { flex-direction: column; }
-      button#generateBtn { width: 100%; padding: 15px; }
+    /* translate */
+    .xlate{display:flex;flex-direction:column;gap:12px;margin-top:30px}
+    .xrow{display:grid;grid-template-columns:170px 30px 1fr;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 22px}
+    .xraw{font-family:var(--serif);font-size:1.05rem;color:var(--text-primary)}
+    .xraw small{display:block;font-family:var(--sans);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-top:3px;font-weight:500}
+    .xarrow{color:var(--accent);text-align:center}
+    .xplain{font-size:.88rem;font-weight:300;line-height:1.55;color:var(--text-secondary)}
+    @media(max-width:640px){.xrow{grid-template-columns:1fr;gap:6px}.xarrow{display:none}}
+
+    /* stack */
+    .stack{display:flex;flex-direction:column;gap:10px;margin-top:30px}
+    .layer{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:13px;padding:16px 22px}
+    .layer .lk{font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);font-weight:500}
+    .layer .ln{font-family:var(--serif);font-size:1rem;margin-top:3px}
+    .layer .lt{font-size:.84rem;font-weight:300;line-height:1.55;color:var(--text-muted)}
+    .layer .lt b{color:var(--accent-deep);font-weight:500}
+    @media(max-width:640px){.layer{grid-template-columns:1fr;gap:6px}}
+
+    /* close */
+    .slide.close-slide{align-items:center;text-align:center}
+    .close-statement{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.1rem);font-weight:400;line-height:1.5;max-width:620px;margin:8px auto 0}
+    .close-statement span{color:var(--accent)}
+    .stat{display:flex;gap:40px;flex-wrap:wrap;justify-content:center;margin-top:38px}
+    .stat .s b{display:block;font-family:var(--serif);font-size:1.7rem;font-weight:500;color:var(--text-primary)}
+    .stat .s span{font-size:.78rem;color:var(--text-muted);font-weight:300}
+
+    @media(max-width:640px){
+      .waves{display:none}
+      .slide{padding:70px 22px 88px}
+      .browser{height:min(70vh,560px)}
     }
   </style>
 </head>
 <body>
   <div id="tip"></div>
-
-  <header class="site-header">
-    <a class="header-brand" href="#hero">
-      <svg width="22" height="15" viewBox="0 0 22 15" fill="none" aria-hidden="true"><polyline points="1,13 6,8 11,10 17,4 21,2" stroke="#5c7e62" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span class="header-name">Future</span>
-    </a>
-    <nav class="header-nav">
-      <a class="nav-min" href="#tool">Try it</a>
-      <a class="nav-min" href="#how">How it works</a>
-      <a class="nav-min" href="#stack">Under the hood</a>
-      <a href="https://github.com/Jaco1103/future-showcase" target="_blank" rel="noopener">GitHub</a>
-    </nav>
-  </header>
-
-  <svg id="wavesLeft"  class="waves waves-left"  aria-hidden="true"></svg>
+  <svg id="wavesLeft" class="waves waves-left" aria-hidden="true"></svg>
   <svg id="wavesRight" class="waves waves-right" aria-hidden="true"></svg>
 
-  <!-- HERO -->
-  <section id="hero">
-    <svg class="hero-logo" viewBox="0 0 22 15" fill="none" aria-hidden="true"><polyline points="1,13 6,8 11,10 17,4 21,2" stroke="#5c7e62" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <h1 class="hero-title">A simpler way<br>to look at a <em>stock</em>.</h1>
-    <p class="hero-lede">Open Nordnet or any broker and you get a wall of numbers with no idea what they mean. Future takes the same live market data and explains it in plain language, so a beginner can actually understand what is going on. It tells you what is happening, not what to buy.</p>
-    <div class="hero-cta">
-      <a class="btn btn-primary" href="#tool">Try it on a real stock</a>
-      <a class="btn btn-ghost" href="https://github.com/Jaco1103/future-showcase" target="_blank" rel="noopener">View on GitHub</a>
+  <div class="deck" id="deck">
+    <div class="top">
+      <a class="logo" href="#" onclick="go(0);return false;">
+        <svg width="24" height="16" viewBox="0 0 22 15" fill="none" aria-hidden="true"><polyline points="1,13 6,8 11,10 17,4 21,2" stroke="#5c7e62" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="logo-name">Pulse</span>
+      </a>
+      <div class="dots" id="dots"></div>
     </div>
-    <p class="hero-disclaimer">A tool for understanding, not financial advice.</p>
-  </section>
 
-  <!-- PROBLEM -->
-  <section class="section" id="problem">
-    <div class="wrap">
-      <div class="eyebrow">The problem</div>
-      <h2 class="section-title">The data is all there.<br>The meaning isn't.</h2>
-      <p class="section-lede">Brokers hand a first-time investor the same dense dashboard they give a professional. Everything is visible, and almost none of it is explained.</p>
-      <div class="prob-grid">
-        <div class="prob-card"><div class="prob-num">01</div><h3>Jargon by default</h3><p>P/E, EPS, margins, debt-to-equity. The screen assumes you already know what every term means.</p></div>
-        <div class="prob-card"><div class="prob-num">02</div><h3>Reports are long</h3><p>The one thing that matters is buried in pages of filings and analyst language most people will never read.</p></div>
-        <div class="prob-card"><div class="prob-num">03</div><h3>No plain takeaway</h3><p>You can see the price moved. Nothing tells you, in words, why it moved or whether it even matters.</p></div>
+    <!-- 1 HERO -->
+    <section class="slide hero active">
+      <div class="inner">
+        <svg class="hero-mark" viewBox="0 0 22 15" fill="none" aria-hidden="true"><polyline points="1,13 6,8 11,10 17,4 21,2" stroke="#5c7e62" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h1>A simpler way<br>to look at a <em>stock</em>.</h1>
+        <p class="lede">Open Nordnet or any broker and you get a wall of numbers with no idea what they mean. Pulse takes the same live market data and explains it in plain language, so a beginner can actually understand what is going on. It tells you what is happening, not what to buy.</p>
+        <div class="row">
+          <button class="btn btn-p" onclick="go(2)">See it work <span class="circ">&rarr;</span></button>
+          <a class="btn btn-o" href="https://github.com/Jaco1103/pulse-showcase" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+        <p class="hero-disc">A tool for understanding, not financial advice.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TOOL -->
-  <section class="section" id="tool">
-    <div class="wrap tool-head">
-      <div class="eyebrow">See it work</div>
-      <h2 class="section-title">Search a stock.<br>Read it like a sentence.</h2>
-      <p class="section-lede" style="margin-left:auto;margin-right:auto;">Tap a company for an instant report, or type any ticker to pull live data straight from the deployed engine.</p>
-
-      <div class="search-wrap">
-        <div class="search">
-          <input id="tickerInput" type="text" placeholder="Type a ticker, e.g. GOOGL" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" />
-          <button id="generateBtn" onclick="generateReport()">Analyze</button>
+    <!-- 2 PROBLEM -->
+    <section class="slide">
+      <div class="inner split">
+        <div>
+          <div class="eyebrow">The problem</div>
+          <h2>The data is all there.<br>The <em>meaning</em> isn't.</h2>
+          <p class="lede">Brokers hand a first-time investor the same dense dashboard they give a professional. Everything is visible, and almost none of it is explained.</p>
         </div>
-        <div class="pills">
-          <button class="pill" onclick="quickSample('AAPL')">Apple · AAPL</button>
-          <button class="pill" onclick="quickSample('NVDA')">NVIDIA · NVDA</button>
-          <button class="pill" onclick="quickSample('TSLA')">Tesla · TSLA</button>
-          <button class="pill" onclick="quickSample('MSFT')">Microsoft · MSFT</button>
+        <div class="plist">
+          <div class="pcard"><div class="pn">01</div><h3>Jargon by default</h3><p>P/E, EPS, margins, debt-to-equity. The screen assumes you already know what every term means.</p></div>
+          <div class="pcard"><div class="pn">02</div><h3>Reports are long</h3><p>The one thing that matters is buried in pages of filings and analyst language most people will never read.</p></div>
+          <div class="pcard"><div class="pn">03</div><h3>No plain takeaway</h3><p>You can see the price moved. Nothing tells you, in words, why it moved or whether it even matters.</p></div>
         </div>
-        <div id="loadingNote" class="loading-note" style="display:none;"></div>
-        <div id="errorBox" class="error" style="display:none;"></div>
       </div>
-    </div>
+    </section>
 
-    <div id="reportWrap">
-      <div id="report">
-        <div class="stock-header">
-          <div class="header-row">
-            <span class="ticker-label" id="rTicker"></span>
-            <span class="company-name" id="rCompany"></span>
-            <span class="badge" id="rCacheBadge"></span>
+    <!-- 3 THE TOOL (working) -->
+    <section class="slide tool">
+      <div class="inner split tool-split">
+        <div>
+          <div class="eyebrow">See it work</div>
+          <h2>Search a stock.<br>Read it like a <em>sentence</em>.</h2>
+          <ul class="tool-steps">
+            <li><span class="n">1</span><div><b>Tap a company</b>for an instant, full sample report.</div></li>
+            <li><span class="n">2</span><div><b>Or type any ticker</b>to pull live data from the deployed engine.</div></li>
+            <li><span class="n">3</span><div><b>Read top to bottom</b>- price, plain-language meaning, the bull and bear case.</div></li>
+          </ul>
+          <p class="hint">&rarr; The window is live. Try it.</p>
+        </div>
+
+        <div class="browser">
+          <div class="browser-bar">
+            <div class="tl"><span></span><span></span><span></span></div>
+            <div class="urlpill">pulse.live / report</div>
           </div>
-          <p class="what-it-does" id="rWhatItDoes"></p>
-        </div>
+          <div class="browser-body" id="browserBody">
+            <div class="search">
+              <input id="tickerInput" type="text" placeholder="Type a ticker, e.g. GOOGL" maxlength="10" autocomplete="off" autocorrect="off" spellcheck="false" />
+              <button id="generateBtn" onclick="generateReport()">Analyze</button>
+            </div>
+            <div class="pills">
+              <button class="pill" onclick="quickSample('AAPL')">Apple</button>
+              <button class="pill" onclick="quickSample('NVDA')">NVIDIA</button>
+              <button class="pill" onclick="quickSample('TSLA')">Tesla</button>
+              <button class="pill" onclick="quickSample('MSFT')">Microsoft</button>
+            </div>
+            <div id="loadingNote" class="loading-note" style="display:none;"></div>
+            <div id="errorBox" class="error" style="display:none;"></div>
 
-        <div class="quick-bar" id="quick-bar">
-          <div class="quick-item"><div class="qi-label">Price</div><div class="qi-value" id="qPrice"></div></div>
-          <div class="quick-item"><div class="qi-label">52-Week</div><div class="qi-value" id="qRange"></div></div>
-          <div class="quick-item">
-            <div class="qi-label">Price vs Earnings <i class="info-icon" id="peInfoIcon" data-tip="Earnings = how much the company earns per share per year.|P/E = Price / Earnings per share.|P/E of 25: you pay $25 for every $1 the company earns.|Under 15 looks cheap. Over 40 is priced very high.">?</i></div>
-            <div class="qi-value" id="qPE"></div>
-            <div class="qi-secondary" id="qEPS"></div>
-            <div class="qi-secondary" id="qPEraw"></div>
-            <div class="qi-secondary qi-years" id="qPEyears"></div>
-          </div>
-          <div class="quick-item"><div class="qi-label">Analysts</div><div class="qi-value" id="qRating"></div></div>
-        </div>
-
-        <div class="stock-labels">
-          <span class="stock-label" id="rBusinessType"></span>
-          <span class="stock-label-sep" id="rLabelSep" style="display:none">·</span>
-          <span class="stock-label" id="rStockBehavior"></span>
-        </div>
-        <p class="what-changed" id="rWhatChanged" style="display:none"></p>
-        <p class="fin-interpretation" id="rFinInterpret" style="display:none"></p>
-
-        <div class="range-wrap">
-          <div class="range-top-label">Price in 52-Week Range</div>
-          <div class="range-track-wrap">
-            <div class="range-track">
-              <div class="range-fill" id="rangeFill"></div>
-              <div class="range-dot-wrap" id="rangeDotWrap"><span class="range-current-label">Current</span><div class="range-dot"></div></div>
+            <div id="report">
+              <div class="stock-header">
+                <div class="header-row">
+                  <span class="ticker-label" id="rTicker"></span>
+                  <span class="company-name" id="rCompany"></span>
+                  <span class="badge" id="rCacheBadge"></span>
+                </div>
+                <p class="what-it-does" id="rWhatItDoes"></p>
+              </div>
+              <div class="quick-bar">
+                <div class="quick-item"><div class="qi-label">Price</div><div class="qi-value" id="qPrice"></div></div>
+                <div class="quick-item"><div class="qi-label">52-Week</div><div class="qi-value" id="qRange"></div></div>
+                <div class="quick-item">
+                  <div class="qi-label">Price vs Earnings <i class="info-icon" data-tip="Earnings = how much the company earns per share per year.|P/E = Price / Earnings per share.|P/E of 25: you pay $25 for every $1 the company earns.|Under 15 looks cheap. Over 40 is priced very high.">?</i></div>
+                  <div class="qi-value" id="qPE"></div>
+                  <div class="qi-secondary" id="qEPS"></div>
+                  <div class="qi-secondary" id="qPEraw"></div>
+                  <div class="qi-secondary qi-years" id="qPEyears"></div>
+                </div>
+                <div class="quick-item"><div class="qi-label">Analysts</div><div class="qi-value" id="qRating"></div></div>
+              </div>
+              <div class="stock-labels">
+                <span class="stock-label" id="rBusinessType"></span>
+                <span class="stock-label-sep" id="rLabelSep" style="display:none">·</span>
+                <span class="stock-label" id="rStockBehavior"></span>
+              </div>
+              <p class="fin-interpretation" id="rFinInterpret" style="display:none"></p>
+              <div class="range-wrap">
+                <div class="range-top-label">Price in 52-Week Range</div>
+                <div class="range-track-wrap"><div class="range-track">
+                  <div class="range-fill" id="rangeFill"></div>
+                  <div class="range-dot-wrap" id="rangeDotWrap"><span class="range-current-label">Current</span><div class="range-dot"></div></div>
+                </div></div>
+                <div class="range-floor-labels"><span>52w low<strong id="rangeLow"></strong></span><span style="text-align:right;">52w high<strong id="rangeHigh"></strong></span></div>
+                <div class="range-helper" id="rangeHelper"></div>
+              </div>
+              <p class="summary-text" id="rSummary"></p>
+              <div class="verdict-wrap">
+                <div class="section-eyebrow">Verdict</div><div class="verdict-rule"></div>
+                <p class="verdict-text" id="rVerdict"></p>
+              </div>
+              <div class="case-wrap" id="caseSection" style="display:none">
+                <div class="case-item"><span class="case-label">What needs to go right</span><span class="case-text" id="rCaseBull"></span></div>
+                <div class="case-item"><span class="case-label">What could break it</span><span class="case-text" id="rCaseBear"></span></div>
+              </div>
+              <hr class="divider" />
+              <div class="two-col">
+                <div class="insight-card"><div class="section-eyebrow">Upside</div><ul class="points up" id="rUpside"></ul></div>
+                <div class="insight-card"><div class="section-eyebrow">Downside</div><ul class="points down" id="rDownside"></ul></div>
+              </div>
+              <hr class="divider" />
+              <div class="context-wrap" id="contextSection">
+                <div class="context-eyebrow">What this suggests</div>
+                <p class="context-text" id="rContext"></p>
+              </div>
             </div>
           </div>
-          <div class="range-floor-labels">
-            <span>52w low<strong id="rangeLow"></strong></span>
-            <span style="text-align:right;">52w high<strong id="rangeHigh"></strong></span>
-          </div>
-          <div class="range-helper" id="rangeHelper"></div>
-        </div>
-
-        <p class="summary-text" id="rSummary"></p>
-
-        <div class="verdict-wrap">
-          <div class="section-eyebrow">Verdict</div>
-          <div class="verdict-rule"></div>
-          <p class="verdict-text" id="rVerdict"></p>
-        </div>
-
-        <div class="case-wrap" id="caseSection" style="display:none">
-          <div class="case-item"><span class="case-label">What needs to go right</span><span class="case-text" id="rCaseBull"></span></div>
-          <div class="case-item"><span class="case-label">What could break it</span><span class="case-text" id="rCaseBear"></span></div>
-        </div>
-
-        <hr class="divider" />
-        <div class="two-col">
-          <div class="insight-card"><div class="section-eyebrow">Upside</div><ul class="points up" id="rUpside"></ul></div>
-          <div class="insight-card"><div class="section-eyebrow">Downside</div><ul class="points down" id="rDownside"></ul></div>
-        </div>
-
-        <hr class="divider" />
-        <div class="context-wrap" id="contextSection">
-          <div class="context-eyebrow">What this suggests</div>
-          <p class="context-text" id="rContext"></p>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- HOW IT TRANSLATES -->
-  <section class="section" id="how">
-    <div class="wrap">
-      <div class="eyebrow">How it works</div>
-      <h2 class="section-title">From raw number<br>to plain meaning.</h2>
-      <p class="section-lede">Every figure on the report is rewritten into something you can read once and understand. A few examples:</p>
-      <div class="xlate">
-        <div class="xrow"><div class="xraw">37.4<small>P/E ratio</small></div><div class="xarrow">&rarr;</div><div class="xplain">Priced for growth. At today's earnings it would take about 37 years to earn back the price, so a lot of optimism is already baked in.</div></div>
-        <div class="xrow"><div class="xraw">$312<small>near 52w high</small></div><div class="xarrow">&rarr;</div><div class="xplain">Closer to its yearly high than its low. The stock has had a strong year, which leaves less obvious room to keep climbing.</div></div>
-        <div class="xrow"><div class="xraw">74%<small>gross margin</small></div><div class="xarrow">&rarr;</div><div class="xplain">Keeps about 74 cents of every dollar in sales. Strong for this kind of business, and a sign of real pricing power.</div></div>
-        <div class="xrow"><div class="xraw">Buy<small>analyst rating</small></div><div class="xarrow">&rarr;</div><div class="xplain">Analysts expect growth, with a plain-language reason drawn from the numbers, instead of a one-word label you have to take on faith.</div></div>
+    <!-- 4 TRANSLATE -->
+    <section class="slide">
+      <div class="inner">
+        <div class="eyebrow">How it works</div>
+        <h2>From raw number to <em>plain meaning</em>.</h2>
+        <div class="xlate">
+          <div class="xrow"><div class="xraw">37.4<small>P/E ratio</small></div><div class="xarrow">&rarr;</div><div class="xplain">Priced for growth. At today's earnings it would take about 37 years to earn back the price, so a lot of optimism is already baked in.</div></div>
+          <div class="xrow"><div class="xraw">$312<small>near 52w high</small></div><div class="xarrow">&rarr;</div><div class="xplain">Closer to its yearly high than its low. The stock has had a strong year, which leaves less obvious room to keep climbing.</div></div>
+          <div class="xrow"><div class="xraw">74%<small>gross margin</small></div><div class="xarrow">&rarr;</div><div class="xplain">Keeps about 74 cents of every dollar in sales. Strong for this kind of business, and a sign of real pricing power.</div></div>
+          <div class="xrow"><div class="xraw">Buy<small>analyst rating</small></div><div class="xarrow">&rarr;</div><div class="xplain">Analysts expect growth, with a plain-language reason drawn from the numbers, instead of a one-word label you take on faith.</div></div>
+        </div>
       </div>
-      <p class="section-lede" style="margin-top:32px;">And every report closes with the two sides in one breath: <b style="color:var(--accent-deep);font-weight:500;">what needs to go right</b> for the stock, and <b style="color:var(--accent-deep);font-weight:500;">what could break it</b>.</p>
-    </div>
-  </section>
+    </section>
 
-  <!-- UNDER THE HOOD -->
-  <section class="section" id="stack">
-    <div class="wrap">
-      <div class="eyebrow">Under the hood</div>
-      <h2 class="section-title">A small full-stack engine.</h2>
-      <p class="section-lede">Live market data in, plain-language insight out. The pieces are deliberately simple.</p>
-      <div class="stack">
-        <div class="layer"><div><div class="lk">Layer 1 · Frontend</div><div class="ln">Static web</div></div><div class="lt">A single, framework-free HTML/CSS/JS page (this one). Renders the report and reads like an editorial article, not a trading terminal.</div></div>
-        <div class="layer"><div><div class="lk">Layer 2 · API</div><div class="ln">FastAPI</div></div><div class="lt">A small <b>Python</b> service deployed on Render. One endpoint, <b>/generate-report</b>, takes a ticker and returns a clean, structured report.</div></div>
-        <div class="layer"><div><div class="lk">Layer 3 · Live data</div><div class="ln">Finnhub</div></div><div class="lt">Real-time price, the <b>52-week range</b>, fundamentals (P/E, EPS, margins, debt) and analyst ratings, pulled fresh per request.</div></div>
-        <div class="layer"><div><div class="lk">Layer 4 · Plain language</div><div class="ln">Claude</div></div><div class="lt"><b>Claude</b> turns the raw figures into the summary, the bull and bear case, and the plain-English context, in a consistent, jargon-free voice.</div></div>
-        <div class="layer"><div><div class="lk">Layer 5 · Cache</div><div class="ln">Supabase</div></div><div class="lt"><b>Postgres on Supabase</b> stores each report, so repeat lookups are instant and the app can show what changed since last time.</div></div>
+    <!-- 5 UNDER THE HOOD -->
+    <section class="slide">
+      <div class="inner">
+        <div class="eyebrow">Under the hood</div>
+        <h2>A small <em>full-stack</em> engine.</h2>
+        <div class="stack">
+          <div class="layer"><div><div class="lk">Layer 1 · Frontend</div><div class="ln">Static web</div></div><div class="lt">A framework-free HTML/CSS/JS page that renders the report and reads like an article, not a trading terminal.</div></div>
+          <div class="layer"><div><div class="lk">Layer 2 · API</div><div class="ln">FastAPI</div></div><div class="lt">A small <b>Python</b> service on Render. One endpoint, <b>/generate-report</b>, takes a ticker and returns a clean, structured report.</div></div>
+          <div class="layer"><div><div class="lk">Layer 3 · Live data</div><div class="ln">Finnhub</div></div><div class="lt">Real-time price, the <b>52-week range</b>, fundamentals (P/E, EPS, margins, debt) and analyst ratings, pulled fresh per request.</div></div>
+          <div class="layer"><div><div class="lk">Layer 4 · Plain language</div><div class="ln">Claude</div></div><div class="lt"><b>Claude</b> turns the raw figures into the summary, the bull and bear case, and the context, in one jargon-free voice.</div></div>
+          <div class="layer"><div><div class="lk">Layer 5 · Cache</div><div class="ln">Supabase</div></div><div class="lt"><b>Postgres on Supabase</b> stores each report, so repeat lookups are instant and the app can show what changed since last time.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 CLOSE -->
+    <section class="slide close-slide">
+      <div class="inner">
+        <div class="eyebrow">Why it matters</div>
+        <p class="close-statement">It doesn't tell you what to buy.<br>It helps you understand <span>what's going on</span>,<br>so you can decide for yourself.</p>
+        <div class="stat">
+          <div class="s"><b>Live</b><span>market data, per request</span></div>
+          <div class="s"><b>Plain</b><span>language, not jargon</span></div>
+          <div class="s"><b>You</b><span>decide, not the app</span></div>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:36px;">
+          <button class="btn btn-p" onclick="go(2)">Try the live tool <span class="circ">&rarr;</span></button>
+          <a class="btn btn-o" href="https://github.com/Jaco1103/pulse-showcase" target="_blank" rel="noopener">View on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav">
+      <span class="count" id="count">01 / 06</span>
+      <div class="navbtns">
+        <button class="ico" id="prev" onclick="go(cur-1)">&larr;</button>
+        <button class="ico" id="next" onclick="go(cur+1)">&rarr;</button>
       </div>
     </div>
-  </section>
-
-  <!-- CLOSE -->
-  <section class="section" id="close">
-    <div class="wrap">
-      <div class="eyebrow" style="text-align:center;">Why it matters</div>
-      <p class="close-statement">It doesn't tell you what to buy.<br>It helps you understand <span>what's going on</span>,<br>so you can decide for yourself.</p>
-      <div class="hero-cta" style="margin-top:44px;">
-        <a class="btn btn-primary" href="#tool">Try the live tool</a>
-        <a class="btn btn-ghost" href="https://github.com/Jaco1103/future-showcase" target="_blank" rel="noopener">View on GitHub</a>
-      </div>
-    </div>
-  </section>
-
-  <div class="footer">Future · live market data via Finnhub, plain-language analysis via Claude · not financial advice</div>
+  </div>
 
   <script>
     const API = "https://future-93fk.onrender.com";
 
-    /* ── Sample reports: real Finnhub figures, plain-language narrative ── */
     const SAMPLES = {
-      AAPL: { ticker:"AAPL", company_name:"Apple Inc", exchange:"NASDAQ", sample:true,
-        price:{current:312.06, open:311.78, high_52w:315.0, low_52w:195.07},
-        financials:{market_cap:"$4.58T", pe_ratio:37.39, eps:8.27, gross_margin:"47.9%", debt_to_equity:1.35},
-        analyst_rating:"Buy",
+      AAPL:{ticker:"AAPL",company_name:"Apple Inc",sample:true,price:{current:312.06,open:311.78,high_52w:315.0,low_52w:195.07},financials:{market_cap:"$4.58T",pe_ratio:37.39,eps:8.27,gross_margin:"47.9%",debt_to_equity:1.35},analyst_rating:"Buy",
         what_it_does:"Designs and sells iPhones, Macs and a fast-growing services business (App Store, iCloud, subscriptions).",
         summary:"A highly profitable, cash-rich business trading near the top of its yearly range. The price already assumes that growth keeps coming.",
         verdict:"A quality business priced like one. Most of the good news is already in the price.",
@@ -438,12 +426,8 @@
         case_bear:"iPhone sales stall and services growth slows, leaving a high price with nothing new to support it.",
         context:"Returns from here likely depend on Apple beating expectations that are already high, rather than simply meeting them.",
         upside:["Most analysts following the stock think it is worth more than today's price.","Keeps about 48% of each sale, a healthy margin for its size."],
-        downside:["Near its highest price of the past year, so there is less obvious room to climb.","Priced for strong results; any disappointment could be punished quickly."] },
-
-      NVDA: { ticker:"NVDA", company_name:"NVIDIA Corp", exchange:"NASDAQ", sample:true,
-        price:{current:211.14, open:214.58, high_52w:236.54, low_52w:132.92},
-        financials:{market_cap:"$5.11T", pe_ratio:32.01, eps:6.53, gross_margin:"74.2%", debt_to_equity:0.05},
-        analyst_rating:"Buy",
+        downside:["Near its highest price of the past year, so there is less obvious room to climb.","Priced for strong results; any disappointment could be punished quickly."]},
+      NVDA:{ticker:"NVDA",company_name:"NVIDIA Corp",sample:true,price:{current:211.14,open:214.58,high_52w:236.54,low_52w:132.92},financials:{market_cap:"$5.11T",pe_ratio:32.01,eps:6.53,gross_margin:"74.2%",debt_to_equity:0.05},analyst_rating:"Buy",
         what_it_does:"Designs the GPUs and AI chips that power data centres, gaming, and most modern AI training.",
         summary:"Exceptional margins and almost no debt, sitting just below its yearly high after a pullback. Analysts stay positive.",
         verdict:"The business looks strong, analysts are positive, and the price is reasonable for what you get.",
@@ -451,12 +435,8 @@
         case_bear:"AI spending cools or rivals catch up, and a stock priced for fast growth re-rates sharply lower.",
         context:"A dominant, extremely profitable business. The real question is whether AI demand stays as strong as the price assumes.",
         upside:["Keeps about 74% of each sale, very strong for this kind of business.","Barely uses debt, which leaves room to handle a downturn.","Most analysts think the price should be higher than today."],
-        downside:["Has pulled back from recent highs as buyers cooled.","Priced for strong results; a miss could hit hard."] },
-
-      TSLA: { ticker:"TSLA", company_name:"Tesla Inc", exchange:"NASDAQ", sample:true,
-        price:{current:435.79, open:439.85, high_52w:498.83, low_52w:273.21},
-        financials:{market_cap:"$1.64T", pe_ratio:423.8, eps:1.09, gross_margin:"19.1%", debt_to_equity:0.10},
-        analyst_rating:"Hold",
+        downside:["Has pulled back from recent highs as buyers cooled.","Priced for strong results; a miss could hit hard."]},
+      TSLA:{ticker:"TSLA",company_name:"Tesla Inc",sample:true,price:{current:435.79,open:439.85,high_52w:498.83,low_52w:273.21},financials:{market_cap:"$1.64T",pe_ratio:423.8,eps:1.09,gross_margin:"19.1%",debt_to_equity:0.10},analyst_rating:"Hold",
         what_it_does:"Builds electric vehicles and energy-storage products, and is investing heavily in autonomy and robotics.",
         summary:"Low debt but thin margins and a sky-high P/E. Analysts are on the fence after a pullback from the yearly high.",
         verdict:"Analysts are on the fence; the price reflects bets on the future more than the business today.",
@@ -464,12 +444,8 @@
         case_bear:"Tesla stays mostly a carmaker with thin margins, and a P/E over 400 has a long way to fall.",
         context:"Priced as if big new businesses will work. Today's fundamentals don't justify the price on their own; it is a bet on what comes next.",
         upside:["Barely uses debt, which gives room to handle tough times.","Appears stable on the figures available today."],
-        downside:["Has pulled back from recent highs as buyers cooled.","Keeps only about 19% of each sale, leaving little room if revenue slows.","Priced very high versus what it earns; bad news could hit hard."] },
-
-      MSFT: { ticker:"MSFT", company_name:"Microsoft Corp", exchange:"NASDAQ", sample:true,
-        price:{current:450.24, open:432.55, high_52w:555.45, low_52w:356.28},
-        financials:{market_cap:"$3.34T", pe_ratio:26.71, eps:16.79, gross_margin:"68.3%", debt_to_equity:0.26},
-        analyst_rating:"Buy",
+        downside:["Has pulled back from recent highs as buyers cooled.","Keeps only about 19% of each sale, leaving little room if revenue slows.","Priced very high versus what it earns; bad news could hit hard."]},
+      MSFT:{ticker:"MSFT",company_name:"Microsoft Corp",sample:true,price:{current:450.24,open:432.55,high_52w:555.45,low_52w:356.28},financials:{market_cap:"$3.34T",pe_ratio:26.71,eps:16.79,gross_margin:"68.3%",debt_to_equity:0.26},analyst_rating:"Buy",
         what_it_does:"Sells Windows and Office, runs the Azure cloud platform, and is a lead investor in OpenAI.",
         summary:"Strong margins, modest debt and a reasonable valuation for the quality. Trading in the middle of its yearly range.",
         verdict:"One of the steadier large-cap technology businesses, priced fairly for its quality.",
@@ -477,177 +453,142 @@
         case_bear:"Cloud growth slows, or heavy AI spending squeezes margins before it pays off.",
         context:"Priced fairly for a high-quality business rather than for a miracle, which makes the outcome rest on steady execution.",
         upside:["Keeps about 68% of each sale, strong for this kind of business.","Uses little debt, leaving room to handle tough times.","Most analysts think it is worth more than today's price."],
-        downside:["Has pulled back from recent highs as buyers cooled.","Trades in the middle of its range, with no strong momentum either way."] },
+        downside:["Has pulled back from recent highs as buyers cooled.","Trades in the middle of its range, with no strong momentum either way."]},
     };
 
-    /* ── Waves ── */
-    function buildWaves() {
-      const H = window.innerHeight, N = 34;
-      ['Left','Right'].forEach(side => {
-        const svg = document.getElementById(`waves${side}`);
-        const W = svg.getBoundingClientRect().width || 360;
-        svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('width', W); svg.setAttribute('height', H);
-        svg.innerHTML = '';
-        for (let i = 0; i <= N; i++) {
-          const t = Math.pow(i / N, 1.7); let d, px, x0;
-          if (side === 'Left') { x0 = t * W; px = W * 0.88; } else { x0 = W * (1 - t); px = W * 0.12; }
-          d = `M ${x0.toFixed(1)} 0 C ${px.toFixed(1)} ${(H*0.3).toFixed(1)} ${px.toFixed(1)} ${(H*0.7).toFixed(1)} ${x0.toFixed(1)} ${H}`;
-          const outer = 1 - t, base = 0.13 + outer * 0.13, variation = Math.sin(i * 1.9) * 0.028;
-          const opacity = Math.max(0.08, Math.min(0.30, base + variation));
-          const p = document.createElementNS('http://www.w3.org/2000/svg','path');
-          p.setAttribute('d', d); p.setAttribute('stroke', '#4a6850'); p.setAttribute('stroke-width','0.78');
-          p.setAttribute('stroke-opacity', opacity.toFixed(3)); p.setAttribute('fill','none'); p.setAttribute('stroke-linecap','round');
+    /* deck */
+    const slides=[...document.querySelectorAll('.slide')];
+    const N=slides.length, dots=document.getElementById('dots');
+    slides.forEach((_,i)=>{const b=document.createElement('button');b.onclick=()=>go(i);dots.appendChild(b);});
+    let cur=0, toolSeen=false;
+    function go(n){
+      if(n<0||n>=N)return;
+      slides[cur].classList.remove('active');
+      cur=n; const s=slides[cur];
+      s.classList.remove('active'); void s.offsetWidth; s.classList.add('active');
+      [...dots.children].forEach((d,i)=>d.classList.toggle('on',i===cur));
+      document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+" / "+String(N).padStart(2,'0');
+      document.getElementById('prev').disabled=cur===0;
+      document.getElementById('next').disabled=cur===N-1;
+      if(cur===2 && !toolSeen){ toolSeen=true; quickSample('AAPL'); }
+    }
+    document.addEventListener('keydown',e=>{
+      const tag=(e.target.tagName||'').toLowerCase(); if(tag==='input')return;
+      if(e.key==='ArrowRight'||e.key==='PageDown')go(cur+1);
+      if(e.key==='ArrowLeft'||e.key==='PageUp')go(cur-1);
+    });
+
+    /* waves */
+    function buildWaves(){
+      const H=window.innerHeight,Nn=30;
+      ['Left','Right'].forEach(side=>{
+        const svg=document.getElementById('waves'+side); const W=svg.getBoundingClientRect().width||320;
+        svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);svg.innerHTML='';
+        for(let i=0;i<=Nn;i++){const t=Math.pow(i/Nn,1.7);let x0,px;
+          if(side==='Left'){x0=t*W;px=W*0.88;}else{x0=W*(1-t);px=W*0.12;}
+          const d=`M ${x0.toFixed(1)} 0 C ${px.toFixed(1)} ${(H*0.3).toFixed(1)} ${px.toFixed(1)} ${(H*0.7).toFixed(1)} ${x0.toFixed(1)} ${H}`;
+          const outer=1-t,opacity=Math.max(0.08,Math.min(0.3,0.13+outer*0.13+Math.sin(i*1.9)*0.028));
+          const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+          p.setAttribute('d',d);p.setAttribute('stroke','#4a6850');p.setAttribute('stroke-width','0.78');p.setAttribute('stroke-opacity',opacity.toFixed(3));p.setAttribute('fill','none');p.setAttribute('stroke-linecap','round');
           svg.appendChild(p);
         }
       });
     }
-    window.addEventListener('DOMContentLoaded', () => { buildWaves(); initTooltips(); });
-    let wt; window.addEventListener('resize', () => { clearTimeout(wt); wt = setTimeout(buildWaves, 200); });
+    let wt;window.addEventListener('resize',()=>{clearTimeout(wt);wt=setTimeout(buildWaves,200);});
 
-    /* ── Tooltip ── */
-    function initTooltips() {
-      const tip = document.getElementById('tip'); let hideTimer;
-      function show(icon){ clearTimeout(hideTimer); const text=icon.dataset.tip; if(!text)return;
-        tip.innerHTML = text.split('|').map(l=>`<span style="display:block">${l}</span>`).join(''); tip.classList.add('visible'); pos(icon); }
-      function hide(){ hideTimer=setTimeout(()=>tip.classList.remove('visible'),80); }
-      function pos(icon){ const r=icon.getBoundingClientRect(), tw=224, th=tip.offsetHeight||60;
-        let left=r.left+r.width/2-tw/2, top=r.top-th-10; left=Math.max(10,Math.min(left,window.innerWidth-tw-10)); if(top<10)top=r.bottom+8;
-        tip.style.left=left+'px'; tip.style.top=top+'px'; }
-      document.querySelectorAll('[data-tip]').forEach(icon=>{
-        icon.addEventListener('mouseenter',()=>show(icon)); icon.addEventListener('mouseleave',hide);
-        icon.addEventListener('click',e=>{e.stopPropagation(); tip.classList.contains('visible')?hide():show(icon);});
-      });
-      document.addEventListener('click',hide);
+    /* tooltip */
+    function initTooltips(){
+      const tip=document.getElementById('tip');let hideTimer;
+      function show(icon){clearTimeout(hideTimer);const text=icon.dataset.tip;if(!text)return;tip.innerHTML=text.split('|').map(l=>`<span style="display:block">${l}</span>`).join('');tip.classList.add('visible');pos(icon);}
+      function hide(){hideTimer=setTimeout(()=>tip.classList.remove('visible'),80);}
+      function pos(icon){const r=icon.getBoundingClientRect(),tw=220,th=tip.offsetHeight||60;let left=r.left+r.width/2-tw/2,top=r.top-th-10;left=Math.max(10,Math.min(left,window.innerWidth-tw-10));if(top<10)top=r.bottom+8;tip.style.left=left+'px';tip.style.top=top+'px';}
+      document.addEventListener('mouseover',e=>{const ic=e.target.closest('[data-tip]');if(ic)show(ic);});
+      document.addEventListener('mouseout',e=>{if(e.target.closest('[data-tip]'))hide();});
+      document.addEventListener('click',e=>{const ic=e.target.closest('[data-tip]');if(ic){e.stopPropagation();tip.classList.contains('visible')?hide():show(ic);}else hide();});
     }
 
-    /* ── Search ── */
-    document.getElementById("tickerInput").addEventListener("keydown", e => { if (e.key === "Enter") generateReport(); });
+    window.addEventListener('DOMContentLoaded',()=>{buildWaves();initTooltips();go(0);});
 
-    function quickSample(t) {
-      document.getElementById("tickerInput").value = t;
-      document.getElementById("errorBox").style.display = "none";
-      document.getElementById("loadingNote").style.display = "none";
-      render(SAMPLES[t]);
-      setTimeout(()=>document.getElementById("reportWrap").scrollIntoView({behavior:"smooth",block:"start"}),80);
-    }
+    /* search */
+    document.getElementById("tickerInput").addEventListener("keydown",e=>{if(e.key==="Enter")generateReport();});
+    function scrollBody(){document.getElementById('browserBody').scrollTo({top:0,behavior:'smooth'});}
+    function quickSample(t){document.getElementById("tickerInput").value=t;document.getElementById("errorBox").style.display="none";document.getElementById("loadingNote").style.display="none";render(SAMPLES[t]);scrollBody();}
 
-    async function generateReport() {
-      const ticker = document.getElementById("tickerInput").value.trim().toUpperCase();
-      if (!ticker) return;
-      const btn=document.getElementById("generateBtn"), errorBox=document.getElementById("errorBox"),
-            note=document.getElementById("loadingNote"), reportEl=document.getElementById("report");
-      btn.disabled=true; btn.textContent="Loading…"; errorBox.style.display="none"; reportEl.style.display="none";
-      note.textContent="Pulling live data… the free engine can take up to a minute to wake on the first request.";
-      note.style.display="block";
-      try {
-        const ctrl=new AbortController(); const tid=setTimeout(()=>ctrl.abort(), 95000);
-        const res=await fetch(`${API}/generate-report?ticker=${encodeURIComponent(ticker)}`,{signal:ctrl.signal});
-        clearTimeout(tid);
-        if(!res.ok){ const err=await res.json().catch(()=>({})); throw new Error(err.detail||`HTTP ${res.status}`); }
-        const data=await res.json(); note.style.display="none"; render(data);
-        setTimeout(()=>document.getElementById("reportWrap").scrollIntoView({behavior:"smooth",block:"start"}),80);
-      } catch(e) {
+    async function generateReport(){
+      const ticker=document.getElementById("tickerInput").value.trim().toUpperCase();if(!ticker)return;
+      const btn=document.getElementById("generateBtn"),errorBox=document.getElementById("errorBox"),note=document.getElementById("loadingNote"),reportEl=document.getElementById("report");
+      btn.disabled=true;btn.textContent="Loading…";errorBox.style.display="none";reportEl.style.display="none";
+      note.textContent="Pulling live data… the free engine can take up to a minute to wake on the first request.";note.style.display="block";
+      try{
+        const ctrl=new AbortController();const tid=setTimeout(()=>ctrl.abort(),95000);
+        const res=await fetch(`${API}/generate-report?ticker=${encodeURIComponent(ticker)}`,{signal:ctrl.signal});clearTimeout(tid);
+        if(!res.ok){const err=await res.json().catch(()=>({}));throw new Error(err.detail||`HTTP ${res.status}`);}
+        const data=await res.json();note.style.display="none";render(data);scrollBody();
+      }catch(e){
         note.style.display="none";
-        if (SAMPLES[ticker]) { render(SAMPLES[ticker]); setTimeout(()=>document.getElementById("reportWrap").scrollIntoView({behavior:"smooth",block:"start"}),80); }
-        else { errorBox.textContent = "Couldn't reach the live engine just now. Try one of the sample companies above."; errorBox.style.display="block"; }
-      } finally { btn.disabled=false; btn.textContent="Analyze"; }
+        if(SAMPLES[ticker]){render(SAMPLES[ticker]);scrollBody();}
+        else{errorBox.textContent="Couldn't reach the live engine just now. Try one of the sample companies above.";errorBox.style.display="block";}
+      }finally{btn.disabled=false;btn.textContent="Analyze";}
     }
 
-    /* ── Render helpers (ported from the real Future frontend) ── */
-    function pricePosition(c,l,h){ if(!h||h===l)return{label:"—",cls:"",zone:"unknown",helper:""};
-      const pct=(c-l)/(h-l);
+    /* render helpers (from the real app) */
+    function pricePosition(c,l,h){if(!h||h===l)return{label:"—",cls:"",zone:"unknown",helper:""};const pct=(c-l)/(h-l);
       if(pct<0.33)return{label:"Near yearly low",cls:"pos-low",zone:"low",helper:"Closer to its yearly low; the stock has pulled back significantly from recent highs."};
       if(pct<0.67)return{label:"Middle of range",cls:"pos-mid",zone:"mid",helper:"In the middle of its yearly range; no strong momentum in either direction."};
-      return{label:"Near yearly high",cls:"pos-high",zone:"high",helper:"Closer to its yearly high; the stock has performed well over the past year."}; }
-
-    function analystLabel(rating,zone,fin){
-      const r=(rating||"").toLowerCase(); const pe=fin?.pe_ratio||0, eps=fin?.eps, debtEq=fin?.debt_to_equity||0;
-      const margin=parseFloat((fin?.gross_margin||"").replace("%",""))||0;
-      const notProfit=eps!=null&&eps<=0, highMargin=margin>=50, midMargin=margin>=30&&margin<50, highPE=pe>40, highDebt=debtEq>1.5;
-      function whyB(){ if(notProfit&&highMargin)return"the business has strong per-sale margins, though it isn't yet profitable overall";
-        if(highMargin&&!highPE)return"the business has strong margins and stable earnings"; if(highMargin&&highPE)return"the business has strong margins, though the price is already high";
-        if(midMargin&&!highPE)return"earnings look steady and pricing isn't stretched"; if(notProfit)return"growth potential is there, though the company isn't profitable yet";
-        if(highPE)return"growth expectations are built in; the price already reflects optimism"; return"earnings and margins appear stable"; }
-      function whyC(){ if(notProfit&&highDebt)return"the company isn't profitable and carries significant debt"; if(notProfit)return"the company isn't profitable yet and the path is uncertain";
-        if(highDebt)return"the company carries significant debt, which adds risk"; if(highPE&&zone==="high")return"the stock is priced high and there's limited room for disappointment";
-        if(zone==="high")return"the stock is near its yearly high with limited upside priced in"; return"recent data doesn't support a strong outlook"; }
-      function whyM(){ if(notProfit)return"profitability is still inconsistent"; if(highPE&&zone==="high")return"the price is stretched and growth needs to materialise";
-        if(highDebt)return"debt levels add uncertainty to the outlook"; if(zone==="low")return"the price has weakened and there's no clear catalyst"; return"signals are pointing in different directions"; }
-      if(r.includes("buy")) return zone==="high" ? "Analysts expect growth, but expectations are already high" : `Analysts expect growth, likely because ${whyB()}`;
-      if(r.includes("sell")) return `Analysts are cautious, likely because ${whyC()}`;
-      if(r.includes("hold")) return `Analysts are mixed, likely because ${whyM()}`;
-      return "—";
-    }
-    function businessType(gm,eps,de){ const m=parseFloat((gm||"").replace("%",""))||0, np=eps!=null&&eps<=0, hm=m>=50, mm=m>=30&&m<50, hd=(de||0)>1.5;
-      if(np&&hm)return"Fast-growing, not yet profitable"; if(np)return"Growing, not profitable yet"; if(hm&&!hd)return"Strong, established business";
-      if(hm&&hd)return"Strong business, carries debt"; if(mm&&!hd)return"Stable, established business"; if(hd)return"Mature business, carries debt"; return"Established business"; }
-    function stockBehavior(pe,l,h,eps){ const p=pe&&pe>0?pe:null, np=eps!=null&&eps<=0, hi=p!==null&&p>45, lo=p!==null&&p<15, mo=p!==null&&p>=15&&p<=35;
-      const vol=l&&h&&h>l?(h-l)/l>0.50:false;
-      if(np)return"Higher risk, higher upside"; if(hi&&vol)return"Can swing sharply"; if(hi)return"Higher risk, higher upside";
-      if(lo&&!vol)return"Usually steady"; if(mo&&!vol)return"Usually steady"; if(vol)return"Can swing sharply"; return"Usually steady"; }
-    function financialInterpretation(gm,eps,de,pe){ const m=parseFloat((gm||"").replace("%",""))||0, np=eps!=null&&eps<=0, hm=m>=50, mm=m>=30&&m<50, hd=(de||0)>=1.5, p=pe&&pe>0?pe:null, hi=p!==null&&p>35;
-      if(hm&&np)return"Strong underlying business, but heavy spending keeps it unprofitable."; if(mm&&np)return"Makes decent money per sale, but overall costs keep it in the red.";
-      if(!np&&hm&&hd)return"Makes good money per sale, but borrowed heavily; debt is the main risk."; if(!np&&hd)return"Profitable, but carries significant debt; worth keeping an eye on.";
-      if(!np&&hm&&hi)return"A high-quality business, but the current price already reflects that."; return ""; }
-    function peLabel(pe){ if(!pe||pe<=0)return"Not profitable"; if(pe<15)return"Looks cheap"; if(pe<25)return"Fairly priced"; if(pe<40)return"Priced for growth"; return"Very expensive"; }
-    function fmt(n){ return n!=null ? "$"+Number(n).toLocaleString() : "—"; }
+      return{label:"Near yearly high",cls:"pos-high",zone:"high",helper:"Closer to its yearly high; the stock has performed well over the past year."};}
+    function analystLabel(rating,zone,fin){const r=(rating||"").toLowerCase();const pe=fin?.pe_ratio||0,eps=fin?.eps,debtEq=fin?.debt_to_equity||0,margin=parseFloat((fin?.gross_margin||"").replace("%",""))||0;
+      const notProfit=eps!=null&&eps<=0,highMargin=margin>=50,midMargin=margin>=30&&margin<50,highPE=pe>40,highDebt=debtEq>1.5;
+      function whyB(){if(notProfit&&highMargin)return"the business has strong per-sale margins, though it isn't yet profitable overall";if(highMargin&&!highPE)return"the business has strong margins and stable earnings";if(highMargin&&highPE)return"the business has strong margins, though the price is already high";if(midMargin&&!highPE)return"earnings look steady and pricing isn't stretched";if(notProfit)return"growth potential is there, though the company isn't profitable yet";if(highPE)return"growth expectations are built in; the price already reflects optimism";return"earnings and margins appear stable";}
+      function whyC(){if(notProfit&&highDebt)return"the company isn't profitable and carries significant debt";if(notProfit)return"the company isn't profitable yet and the path is uncertain";if(highDebt)return"the company carries significant debt, which adds risk";if(highPE&&zone==="high")return"the stock is priced high and there's limited room for disappointment";if(zone==="high")return"the stock is near its yearly high with limited upside priced in";return"recent data doesn't support a strong outlook";}
+      function whyM(){if(notProfit)return"profitability is still inconsistent";if(highPE&&zone==="high")return"the price is stretched and growth needs to materialise";if(highDebt)return"debt levels add uncertainty to the outlook";if(zone==="low")return"the price has weakened and there's no clear catalyst";return"signals are pointing in different directions";}
+      if(r.includes("buy"))return zone==="high"?"Analysts expect growth, but expectations are already high":`Analysts expect growth, likely because ${whyB()}`;
+      if(r.includes("sell"))return `Analysts are cautious, likely because ${whyC()}`;
+      if(r.includes("hold"))return `Analysts are mixed, likely because ${whyM()}`;
+      return "—";}
+    function businessType(gm,eps,de){const m=parseFloat((gm||"").replace("%",""))||0,np=eps!=null&&eps<=0,hm=m>=50,mm=m>=30&&m<50,hd=(de||0)>1.5;
+      if(np&&hm)return"Fast-growing, not yet profitable";if(np)return"Growing, not profitable yet";if(hm&&!hd)return"Strong, established business";if(hm&&hd)return"Strong business, carries debt";if(mm&&!hd)return"Stable, established business";if(hd)return"Mature business, carries debt";return"Established business";}
+    function stockBehavior(pe,l,h,eps){const p=pe&&pe>0?pe:null,np=eps!=null&&eps<=0,hi=p!==null&&p>45,lo=p!==null&&p<15,mo=p!==null&&p>=15&&p<=35,vol=l&&h&&h>l?(h-l)/l>0.5:false;
+      if(np)return"Higher risk, higher upside";if(hi&&vol)return"Can swing sharply";if(hi)return"Higher risk, higher upside";if(lo&&!vol)return"Usually steady";if(mo&&!vol)return"Usually steady";if(vol)return"Can swing sharply";return"Usually steady";}
+    function financialInterpretation(gm,eps,de,pe){const m=parseFloat((gm||"").replace("%",""))||0,np=eps!=null&&eps<=0,hm=m>=50,mm=m>=30&&m<50,hd=(de||0)>=1.5,p=pe&&pe>0?pe:null,hi=p!==null&&p>35;
+      if(hm&&np)return"Strong underlying business, but heavy spending keeps it unprofitable.";if(mm&&np)return"Makes decent money per sale, but overall costs keep it in the red.";if(!np&&hm&&hd)return"Makes good money per sale, but borrowed heavily; debt is the main risk.";if(!np&&hd)return"Profitable, but carries significant debt; worth keeping an eye on.";if(!np&&hm&&hi)return"A high-quality business, but the current price already reflects that.";return "";}
+    function peLabel(pe){if(!pe||pe<=0)return"Not profitable";if(pe<15)return"Looks cheap";if(pe<25)return"Fairly priced";if(pe<40)return"Priced for growth";return"Very expensive";}
+    function fmt(n){return n!=null?"$"+Number(n).toLocaleString():"—";}
 
     function render(d){
       document.getElementById("rTicker").textContent=d.ticker;
       document.getElementById("rCompany").textContent=d.company_name;
       document.getElementById("rWhatItDoes").textContent=d.what_it_does||"";
-      const summ=(d.summary||"").trim(); const summOk=summ && !summ.toLowerCase().startsWith("summary unavailable");
-      const sEl=document.getElementById("rSummary"); sEl.textContent=summOk?summ:""; sEl.style.display=summOk?"":"none";
-      const ctx=(d.context||""); const ctxOk=ctx && !ctx.toLowerCase().startsWith("context");
+      const summ=(d.summary||"").trim();const summOk=summ&&!summ.toLowerCase().startsWith("summary unavailable");
+      const sEl=document.getElementById("rSummary");sEl.textContent=summOk?summ:"";sEl.style.display=summOk?"":"none";
+      const ctx=(d.context||"");const ctxOk=ctx&&!ctx.toLowerCase().startsWith("context");
       document.getElementById("contextSection").style.display=ctxOk?"":"none";
       document.getElementById("rContext").textContent=ctxOk?ctx:"";
       document.getElementById("rVerdict").textContent=d.verdict||"";
-
-      const cb=(d.case_bull||"").trim(), cbr=(d.case_bear||"").trim();
-      if(cb||cbr){ document.getElementById("rCaseBull").textContent=cb||"—"; document.getElementById("rCaseBear").textContent=cbr||"—"; document.getElementById("caseSection").style.display=""; }
+      const cb=(d.case_bull||"").trim(),cbr=(d.case_bear||"").trim();
+      if(cb||cbr){document.getElementById("rCaseBull").textContent=cb||"—";document.getElementById("rCaseBear").textContent=cbr||"—";document.getElementById("caseSection").style.display="";}
       else document.getElementById("caseSection").style.display="none";
-
       const badge=document.getElementById("rCacheBadge");
-      if(d.sample){ badge.textContent="Sample"; badge.className="badge sample"; }
-      else { badge.textContent=d.from_cache?"Cached":"Fresh"; badge.className="badge "+(d.from_cache?"cached":"fresh"); }
-
-      const cur=d.price?.current, open=d.price?.open, low=d.price?.low_52w, high=d.price?.high_52w, pe=d.financials?.pe_ratio, rating=d.analyst_rating;
-      const wc=(d.what_changed||"").trim(); const wcEl=document.getElementById("rWhatChanged");
-      if(wc && !wc.toLowerCase().startsWith("no earlier")){ wcEl.textContent=wc; wcEl.style.display=""; } else wcEl.style.display="none";
-
+      if(d.sample){badge.textContent="Sample";badge.className="badge sample";}else{badge.textContent=d.from_cache?"Cached":"Fresh";badge.className="badge "+(d.from_cache?"cached":"fresh");}
+      const cur2=d.price?.current,open=d.price?.open,low=d.price?.low_52w,high=d.price?.high_52w,pe=d.financials?.pe_ratio,rating=d.analyst_rating;
       const interp=financialInterpretation(d.financials?.gross_margin,d.financials?.eps,d.financials?.debt_to_equity,pe);
-      const iEl=document.getElementById("rFinInterpret"); iEl.textContent=interp; iEl.style.display=interp?"":"none";
-
+      const iEl=document.getElementById("rFinInterpret");iEl.textContent=interp;iEl.style.display=interp?"":"none";
       const biz=businessType(d.financials?.gross_margin,d.financials?.eps,d.financials?.debt_to_equity)||"Established business";
       const beh=stockBehavior(pe,low,high,d.financials?.eps)||"Usually steady";
-      document.getElementById("rBusinessType").textContent=biz; document.getElementById("rStockBehavior").textContent=beh;
-      document.getElementById("rLabelSep").style.display=biz&&beh?"":"none";
-
-      let priceHTML=fmt(cur);
-      if(cur!=null&&open){ const chg=((cur-open)/open)*100, sign=chg>=0?"+":"", color=chg>=0?"var(--up)":"var(--down)";
-        priceHTML+=`<br><span style="font-size:0.72rem;font-weight:400;color:${color}">${sign}${chg.toFixed(2)}%</span>`; }
+      document.getElementById("rBusinessType").textContent=biz;document.getElementById("rStockBehavior").textContent=beh;document.getElementById("rLabelSep").style.display=biz&&beh?"":"none";
+      let priceHTML=fmt(cur2);
+      if(cur2!=null&&open){const chg=((cur2-open)/open)*100,sign=chg>=0?"+":"",color=chg>=0?"var(--up)":"var(--down)";priceHTML+=`<br><span style="font-size:.72rem;font-weight:400;color:${color}">${sign}${chg.toFixed(2)}%</span>`;}
       document.getElementById("qPrice").innerHTML=priceHTML;
-
-      const pos=pricePosition(cur,low,high); const rEl=document.getElementById("qRange");
-      rEl.textContent=pos.label; rEl.className=pos.cls?`qi-value ${pos.cls}`:"qi-value";
-
+      const pos=pricePosition(cur2,low,high);const rEl=document.getElementById("qRange");rEl.textContent=pos.label;rEl.className=pos.cls?`qi-value ${pos.cls}`:"qi-value";
       document.getElementById("qPE").textContent=peLabel(pe);
-      const eps=d.financials?.eps, epsEl=document.getElementById("qEPS");
-      epsEl.textContent = (eps!=null&&eps>0)?`Earns $${eps.toFixed(2)} / share`:(eps!=null&&eps<=0)?"Not profitable yet":"";
-      document.getElementById("qPEraw").textContent = pe&&pe>0?`P/E: ${pe}`:"";
-      document.getElementById("qPEyears").textContent = pe&&pe>0?`~${Math.round(pe)} years of current earnings`:"";
+      const eps=d.financials?.eps,epsEl=document.getElementById("qEPS");
+      epsEl.textContent=(eps!=null&&eps>0)?`Earns $${eps.toFixed(2)} / share`:(eps!=null&&eps<=0)?"Not profitable yet":"";
+      document.getElementById("qPEraw").textContent=pe&&pe>0?`P/E: ${pe}`:"";
+      document.getElementById("qPEyears").textContent=pe&&pe>0?`~${Math.round(pe)} years of current earnings`:"";
       document.getElementById("qRating").textContent=analystLabel(rating,pos.zone,d.financials);
-
-      document.getElementById("rangeLow").textContent=fmt(low);
-      document.getElementById("rangeHigh").textContent=fmt(high);
-      document.getElementById("rangeHelper").textContent=pos.helper;
-      if(low!=null&&high!=null&&high>low&&cur!=null){ const pct=Math.max(0,Math.min(1,(cur-low)/(high-low)));
-        document.getElementById("rangeFill").style.width=(pct*100)+"%"; document.getElementById("rangeDotWrap").style.left=(pct*100)+"%"; }
-
+      document.getElementById("rangeLow").textContent=fmt(low);document.getElementById("rangeHigh").textContent=fmt(high);document.getElementById("rangeHelper").textContent=pos.helper;
+      if(low!=null&&high!=null&&high>low&&cur2!=null){const pct=Math.max(0,Math.min(1,(cur2-low)/(high-low)));document.getElementById("rangeFill").style.width=(pct*100)+"%";document.getElementById("rangeDotWrap").style.left=(pct*100)+"%";}
       const items=a=>(a||[]).map(t=>`<li>${t}</li>`).join("");
-      document.getElementById("rUpside").innerHTML=items(d.upside);
-      document.getElementById("rDownside").innerHTML=items(d.downside);
-
+      document.getElementById("rUpside").innerHTML=items(d.upside);document.getElementById("rDownside").innerHTML=items(d.downside);
       document.getElementById("report").style.display="block";
     }
   </script>
